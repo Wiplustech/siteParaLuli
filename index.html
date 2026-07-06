@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0a192f">
+    <title>Para Luli</title>
+    
+    <!-- Importando o Tailwind CSS para o estilo -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Importando fontes bonitas do Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <!-- CSS Personalizado para animações -->
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        /* Fonte cursiva especial para o nome */
+        .font-script {
+            font-family: 'Dancing Script', cursive;
+        }
+
+        /* Animação de batimento cardíaco */
+        .heartbeat {
+            animation: heartbeat 1.5s infinite;
+        }
+        @keyframes heartbeat {
+            0% { transform: scale(1); }
+            14% { transform: scale(1.3); }
+            28% { transform: scale(1); }
+            42% { transform: scale(1.3); }
+            70% { transform: scale(1); }
+        }
+
+        /* Animação de entrada suave (fade in) */
+        .fade-in-up {
+            animation: fadeInUp 1s ease-out forwards;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* Atrasos para a entrada de cada elemento */
+        .delay-100 { animation-delay: 0.2s; }
+        .delay-300 { animation-delay: 0.6s; }
+        .delay-500 { animation-delay: 1.0s; }
+
+        /* Animação de saída (quando clicar no botão) */
+        .fade-out {
+            animation: fadeOut 1s ease-in forwards;
+        }
+        @keyframes fadeOut {
+            to {
+                opacity: 0;
+                transform: scale(0.95);
+                visibility: hidden;
+            }
+        }
+
+        /* Estilização da barra de rolagem da letra da música */
+        #lyrics-container::-webkit-scrollbar {
+            width: 4px;
+        }
+        #lyrics-container::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 4px;
+        }
+        #lyrics-container::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<!-- Fundo com gradiente indo do azul escuro para o preto -->
+<body class="bg-gradient-to-br from-[#0a192f] via-[#050b14] to-black text-white min-h-screen flex items-center justify-center overflow-hidden">
+
+    <!-- Container principal (é ele que vai sumir quando clicar) -->
+    <div id="main-container" class="flex flex-col items-center justify-center text-center p-6 w-full max-w-md transition-all">
+        
+        <!-- Ícone do Coração -->
+        <div class="mb-8 fade-in-up delay-100">
+            <svg class="w-20 h-20 text-white heartbeat drop-shadow-[0_0_15px_rgba(255,255,255,0.4)]" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+            </svg>
+        </div>
+
+        <!-- Texto de Boas-vindas -->
+        <div class="mb-12 fade-in-up delay-300">
+            <h1 class="text-2xl sm:text-3xl md:text-4xl font-light tracking-wide mb-2 text-gray-200">
+                Seja bem-vinda, <br/>
+                <span class="font-script text-5xl sm:text-6xl md:text-7xl text-white block mt-6 drop-shadow-[0_0_10px_rgba(255,255,255,0.3)]">Luli!</span>
+            </h1>
+        </div>
+
+        <!-- Botão de Prosseguir -->
+        <button id="next-btn" class="fade-in-up delay-500 group relative px-8 py-3 font-semibold text-[#0a192f] bg-white rounded-full overflow-hidden shadow-[0_0_15px_rgba(255,255,255,0.2)] transition-all duration-300 hover:scale-105 hover:shadow-[0_0_25px_rgba(255,255,255,0.5)] focus:outline-none touch-manipulation">
+            <span class="relative z-10 flex items-center gap-2">
+                Clique aqui
+                <!-- Ícone de seta que se move no hover -->
+                <svg class="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+                </svg>
+            </span>
+        </button>
+    </div>
+
+    <!-- CONTAINER DA MÚSICA (Card estilo Spotify) -->
+    <!-- Inicialmente oculto com a classe 'hidden' -->
+    <div id="music-container" class="hidden flex-col items-center w-full max-w-md px-6 py-12 h-screen overflow-y-auto scroll-smooth">
+        
+        <!-- O Card com efeito de vidro (Glassmorphism) -->
+        <div class="w-full bg-[#0a192f]/40 backdrop-blur-xl border border-white/10 rounded-[2rem] p-6 shadow-[0_8px_32px_rgba(0,0,0,0.5)] fade-in-up flex-shrink-0 mt-4">
+            
+            <!-- Capa do Álbum -->
+            <div class="relative w-full aspect-square rounded-2xl overflow-hidden mb-6 shadow-lg border border-white/5">
+                <!-- Você pode trocar o link do src abaixo por uma foto de vocês! -->
+                <img src="superpowers.jpg" alt="Capa da Música" class="object-cover w-full h-full">
+            </div>
+            
+            <!-- Info da Música -->
+            <div class="flex justify-between items-center mb-6">
+                <div>
+                    <h2 class="text-2xl font-bold text-white mb-1 tracking-wide">Superpowers</h2>
+                    <p class="text-sm text-gray-400 font-light">Daniel Caesar</p>
+                </div>
+                <!-- Coraçãozinho (Like) -->
+                <button id="like-btn" class="text-white hover:text-blue-400 transition-all duration-300 focus:outline-none">
+                    <svg class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Barra de Progresso Interativa -->
+            <div class="mb-6">
+                <!-- Adicionado py-2 para aumentar a área de clique/toque no celular, mantendo a barrinha fina -->
+                <div id="progress-container" class="w-full py-2 cursor-pointer relative group mb-1">
+                    <div class="w-full bg-white/20 rounded-full h-1.5 relative">
+                        <div id="progress-bar" class="bg-white h-1.5 rounded-full w-0 relative">
+                            <!-- Bolinha que aparece no hover ou ao arrastar -->
+                            <div class="absolute right-0 top-1/2 -translate-y-1/2 w-3 h-3 bg-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity shadow-[0_0_10px_rgba(255,255,255,0.8)] pointer-events-none"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex justify-between text-xs text-gray-400 font-light px-1">
+                    <span id="current-time">0:00</span>
+                    <span id="total-time">2:54</span>
+                </div>
+            </div>
+
+            <!-- Controles do Player -->
+            <div class="flex justify-between items-center px-2">
+                <!-- Botão Shuffle -->
+                <button class="text-gray-400 hover:text-white transition-colors focus:outline-none">
+                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg>
+                </button>
+                
+                <!-- Botão Voltar -->
+                <button class="text-white hover:scale-110 transition-transform focus:outline-none">
+                    <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+                </button>
+                
+                <!-- Botão Play/Pause Principal -->
+                <button id="play-btn" class="w-16 h-16 flex items-center justify-center bg-white text-[#0a192f] rounded-full hover:scale-105 transition-transform shadow-[0_0_20px_rgba(255,255,255,0.3)] focus:outline-none">
+                    <svg id="play-icon" class="w-8 h-8 ml-1" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M8 5v14l11-7z"/> <!-- Ícone de Play -->
+                    </svg>
+                </button>
+                
+                <!-- Botão Avançar -->
+                <button class="text-white hover:scale-110 transition-transform focus:outline-none">
+                    <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+                </button>
+                
+                <!-- Botão Repetir (Loop) -->
+                <button id="loop-btn" class="text-gray-400 hover:text-white transition-colors focus:outline-none">
+                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg>
+                </button>
+            </div>
+
+            <!-- Botão de Letra da Música -->
+            <div class="mt-8 flex justify-center">
+                <button id="lyrics-btn" class="px-5 py-2 bg-white/10 hover:bg-white/20 border border-white/10 text-white rounded-full text-sm font-light transition-all focus:outline-none flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                    </svg>
+                    Ler Letra
+                </button>
+            </div>
+
+            <!-- Container da Letra (Oculto inicialmente) - Agora com o texto alinhado à esquerda -->
+            <div id="lyrics-container" class="hidden mt-4 p-5 bg-black/40 rounded-xl border border-white/5 max-h-56 overflow-y-auto text-left transition-all shadow-inner">
+                
+                <!-- Estrofe 1 -->
+                <div class="mb-6 flex flex-col gap-4">
+                    <div>
+                        <span class="block text-white font-medium text-[15px]">Oh, você tem poder</span>
+                        <span class="block text-gray-400 text-[13px]">Oh, you got power</span>
+                    </div>
+                    <div>
+                        <span class="block text-white font-medium text-[15px]">Superpoderes</span>
+                        <span class="block text-gray-400 text-[13px]">Superpowers</span>
+                    </div>
+                    <div>
+                        <span class="block text-white font-medium text-[15px]">Você sabe ao menos como usá-los?</span>
+                        <span class="block text-gray-400 text-[13px]">Do you even know how to wield them?</span>
+                    </div>
+                    <div>
+                        <span class="block text-white font-medium text-[15px]">Todos os filhos de Deus</span>
+                        <span class="block text-gray-400 text-[13px]">All God's children</span>
+                    </div>
+                    <div>
+                        <span class="block text-white font-medium text-[15px]">São especiais</span>
+                        <span class="block text-gray-400 text-[13px]">Are special</span>
+                    </div>
+                    <div>
+                        <span class="block text-white font-medium text-[15px]">Mas não como você</span>
+                        <span class="block text-gray-400 text-[13px]">But not like you</span>
+                    </div>
+                    <div>
+                        <span class="block text-white font-medium text-[15px]">Não, não como você</span>
+                        <span class="block text-gray-400 text-[13px]">No, not like you</span>
+                    </div>
+                </div>
+
+                <!-- Estrofe 2 -->
+                <div class="mb-6 flex flex-col gap-4">
+                    <div>
+                        <span class="block text-white font-medium text-[15px]">Você é como uma flor (flor)</span>
+                        <span class="block text-gray-400 text-[13px]">You're just like a flower (flower)</span>
+                    </div>
+                    <div>
+                        <span class="block text-white font-medium text-[15px]">Você está sempre doando</span>
+                        <span class="block text-gray-400 text-[13px]">You're ever-giving</span>
+                    </div>
+                    <div>
+                        <span class="block text-white font-medium text-[15px]">Isso é um fato</span>
+                        <span class="block text-gray-400 text-[13px]">That's a given</span>
+                    </div>
+                    <div>
+                        <span class="block text-white font-medium text-[15px]">Todos os filhos de Deus (todos os filhos de Deus)</span>
+                        <span class="block text-gray-400 text-[13px]">All God's children (all God's children)</span>
+                    </div>
+                    <div>
+                        <span class="block text-white font-medium text-[15px]">São especiais (whoa, whoa)</span>
+                        <span class="block text-gray-400 text-[13px]">Are special (whoa, whoa)</span>
+                    </div>
+                    <div>
+                        <span class="block text-white font-medium text-[15px]">Mas não como você</span>
+                        <span class="block text-gray-400 text-[13px]">But not like you</span>
+                    </div>
+                    <div>
+                        <span class="block text-white font-medium text-[15px]">Não, não como você</span>
+                        <span class="block text-gray-400 text-[13px]">No, not like you</span>
+                    </div>
+                </div>
+
+                <!-- Estrofe 3 -->
+                <div class="mb-6 flex flex-col gap-4">
+                    <div>
+                        <span class="block text-white font-medium text-[15px]">(Levante, levante, levante) levante sua cabeça</span>
+                        <span class="block text-gray-400 text-[13px]">(Lift it, lift it, lift it) lift your head</span>
+                    </div>
+                    <div>
+                        <span class="block text-white font-medium text-[15px]">Para o céu (para o céu, oh, céu, céu)</span>
+                        <span class="block text-gray-400 text-[13px]">To the sky (to the sky, oh, sky, sky)</span>
+                    </div>
+                    <div>
+                        <span class="block text-white font-medium text-[15px]">(Levante, levante, levante, levante)</span>
+                        <span class="block text-gray-400 text-[13px]">(Lift it, lift it, lift it, lift it)</span>
+                    </div>
+                </div>
+
+                <!-- Estrofe 4 -->
+                <div class="mb-6 flex flex-col gap-4">
+                    <div>
+                        <span class="block text-white font-medium text-[15px]">Mmm, é loucura dizer isso</span>
+                        <span class="block text-gray-400 text-[13px]">Mmm, it's crazy to say this</span>
+                    </div>
+                    <div>
+                        <span class="block text-white font-medium text-[15px]">Mas você é a melhor (você é a melhor)</span>
+                        <span class="block text-gray-400 text-[13px]">But you're the greatest (you are the greatest)</span>
+                    </div>
+                    <div>
+                        <span class="block text-white font-medium text-[15px]">Não sei explicar (oh-oh-oh)</span>
+                        <span class="block text-gray-400 text-[13px]">Can't explain it (oh-oh-oh)</span>
+                    </div>
+                    <div>
+                        <span class="block text-white font-medium text-[15px]">Eu sei que você sabe a verdade</span>
+                        <span class="block text-gray-400 text-[13px]">I know that you know the truth</span>
+                    </div>
+                    <div>
+                        <span class="block text-white font-medium text-[15px]">Eles não podem te negar</span>
+                        <span class="block text-gray-400 text-[13px]">They can't deny you</span>
+                    </div>
+                    <div>
+                        <span class="block text-white font-medium text-[15px]">Sim, eles não podem te negar, é verdade</span>
+                        <span class="block text-gray-400 text-[13px]">Yeah, they can't deny you, it's true</span>
+                    </div>
+                </div>
+
+                <!-- Estrofe 5 -->
+                <div class="mb-6 flex flex-col gap-4">
+                    <div>
+                        <span class="block text-white font-medium text-[15px]">Sim, lembra de Vegas?</span>
+                        <span class="block text-gray-400 text-[13px]">Yeah, remember Vegas?</span>
+                    </div>
+                    <div>
+                        <span class="block text-white font-medium text-[15px]">Você chegou longe, garota</span>
+                        <span class="block text-gray-400 text-[13px]">You come a long way, kid</span>
+                    </div>
+                    <div>
+                        <span class="block text-white font-medium text-[15px]">E deixe-me apenas dizer isso (ah-ah)</span>
+                        <span class="block text-gray-400 text-[13px]">And let me just say this (ah-ah)</span>
+                    </div>
+                    <div>
+                        <span class="block text-white font-medium text-[15px]">Oh, sim</span>
+                        <span class="block text-gray-400 text-[13px]">Oh, yeah</span>
+                    </div>
+                    <div>
+                        <span class="block text-white font-medium text-[15px]">Você é a personagem principal agora (ah-ah)</span>
+                        <span class="block text-gray-400 text-[13px]">You're the main character now (ah-ah)</span>
+                    </div>
+                    <div>
+                        <span class="block text-white font-medium text-[15px]">Você é a personagem principal agora (ah-ah)</span>
+                        <span class="block text-gray-400 text-[13px]">You're the main character now (ah-ah)</span>
+                    </div>
+                </div>
+
+                <!-- Estrofe 6 -->
+                <div class="mb-6 flex flex-col gap-4">
+                    <div>
+                        <span class="block text-white font-medium text-[15px]">(Levante, levante, levante) levante sua cabeça</span>
+                        <span class="block text-gray-400 text-[13px]">(Lift it, lift it, lift it) lift your head</span>
+                    </div>
+                    <div>
+                        <span class="block text-white font-medium text-[15px]">Para o céu (oh, para o céu)</span>
+                        <span class="block text-gray-400 text-[13px]">To the sky (oh, to the sky)</span>
+                    </div>
+                    <div>
+                        <span class="block text-white font-medium text-[15px]">(Você é a personagem principal agora)</span>
+                        <span class="block text-gray-400 text-[13px]">(You're the main character now)</span>
+                    </div>
+                    <div>
+                        <span class="block text-white font-medium text-[15px]">(Você é a personagem principal agora)</span>
+                        <span class="block text-gray-400 text-[13px]">(You're the main character now)</span>
+                    </div>
+                </div>
+
+                <!-- Estrofe 7 -->
+                <div class="mb-6 flex flex-col gap-4">
+                    <div>
+                        <span class="block text-white font-medium text-[15px]">Oh, sim</span>
+                        <span class="block text-gray-400 text-[13px]">Oh, yeah</span>
+                    </div>
+                </div>
+
+                <!-- Estrofe 8 -->
+                <div class="mb-2 flex flex-col gap-4">
+                    <div>
+                        <span class="block text-white font-medium text-[15px]">(Ah-ah)</span>
+                        <span class="block text-gray-400 text-[13px]">(Ah-ah)</span>
+                    </div>
+                    <div>
+                        <span class="block text-white font-medium text-[15px]">(Ah-ah)</span>
+                        <span class="block text-gray-400 text-[13px]">(Ah-ah)</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Elemento de áudio configurado para tocar a música -->
+            <audio id="audio-player" src="superpowers.mp3"></audio>
+        </div>
+
+        <!-- NOVA SEÇÃO: DECLARAÇÃO E FOTOS -->
+        <div class="mt-16 w-full flex flex-col items-center fade-in-up delay-500 pb-12">
+            
+            <!-- Título que conecta com a música -->
+            <h3 class="font-script text-4xl text-white mb-10 drop-shadow-[0_0_10px_rgba(255,255,255,0.3)] text-center">
+                E por falar em superpoderes...
+            </h3>
+
+            <!-- Card dos Olhos -->
+            <div class="w-full bg-[#0a192f]/40 backdrop-blur-xl border border-white/10 rounded-[2rem] p-4 shadow-[0_8px_32px_rgba(0,0,0,0.5)] mb-8 transform hover:scale-[1.02] transition-transform duration-300">
+                <div class="relative w-full aspect-square sm:aspect-[4/3] rounded-xl overflow-hidden mb-5 shadow-lg border border-white/5">
+                    <img src="olho.jpg" alt="Olhos da Luli" class="object-cover w-full h-full">
+                </div>
+                <div class="text-center px-2 pb-2">
+                    <p class="text-gray-200 font-light text-[15px] italic leading-relaxed">
+                        "Sou apaixonado nesses seus olhos..."
+                    </p>
+                </div>
+            </div>
+
+            <!-- Card do Cabelo -->
+            <div class="w-full bg-[#0a192f]/40 backdrop-blur-xl border border-white/10 rounded-[2rem] p-4 shadow-[0_8px_32px_rgba(0,0,0,0.5)] transform hover:scale-[1.02] transition-transform duration-300">
+                <div class="relative w-full aspect-square sm:aspect-[4/3] rounded-xl overflow-hidden mb-5 shadow-lg border border-white/5">
+                    <img src="cabelo.jpg" alt="Cabelo da Luli" class="object-cover w-full h-full">
+                </div>
+                <div class="text-center px-2 pb-2">
+                    <p class="text-gray-200 font-light text-[15px] italic leading-relaxed">
+                        "...e hipnotizado nos seus cabelos castanhos.<br> Isso é um fato."
+                    </p>
+                </div>
+            </div>
+
+            <!-- MENSAGEM FINAL -->
+            <div class="w-full bg-[#0a192f]/60 backdrop-blur-xl border border-white/10 rounded-[2rem] p-8 mt-12 shadow-[0_8px_32px_rgba(0,0,0,0.5)] transform hover:scale-[1.02] transition-transform duration-300 text-center relative overflow-hidden">
+                <!-- Efeito de luz sutil no fundo do card -->
+                <div class="absolute top-0 left-1/2 -translate-x-1/2 w-32 h-32 bg-blue-600/20 rounded-full blur-3xl pointer-events-none"></div>
+                
+                <p class="text-gray-200 font-light text-[16px] leading-relaxed relative z-10">
+                    Muito obrigado por tanto, Luli! Esse site demorou um pouquinho, kkk, mas apenas isso não demonstra a gratidão imensa que tenho por você. <br><br>
+                    <span class="font-semibold text-white text-xl tracking-wide">Eu te amo!</span>
+                </p>
+                
+                <!-- Coração azul escuro pulsando -->
+                <div class="flex justify-center mt-8 relative z-10">
+                    <svg class="w-14 h-14 text-[#1e3a8a] heartbeat drop-shadow-[0_0_15px_rgba(30,58,138,0.8)]" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- ASSINATURA FINAL -->
+            <div class="mt-10 mb-4 text-center opacity-70">
+                <p class="text-[11px] sm:text-[12px] text-gray-400 font-light tracking-widest uppercase">
+                    desenvolvido com carinho por: <br class="sm:hidden"> <span class="font-medium text-blue-300">Kauã Sousa!</span>
+                </p>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Lógica JavaScript -->
+    <script>
+        // LÓGICA DE TRANSIÇÃO DE TELAS
+        document.getElementById('next-btn').addEventListener('click', function() {
+            const container = document.getElementById('main-container');
+            const musicContainer = document.getElementById('music-container');
+            
+            // Faz a tela atual sumir suavemente
+            container.classList.add('fade-out');
+
+            // Espera a animação de saída (1 segundo) acabar
+            setTimeout(() => {
+                container.style.display = 'none';
+                
+                // Remove a classe 'hidden' e adiciona 'flex' para mostrar o novo card
+                musicContainer.classList.remove('hidden');
+                musicContainer.classList.add('flex');
+            }, 1000);
+        });
+
+        // ELEMENTOS DO PLAYER DE MÚSICA
+        const playBtn = document.getElementById('play-btn');
+        const playIconPath = document.querySelector('#play-icon path');
+        const audioPlayer = document.getElementById('audio-player');
+        const playIcon = document.getElementById('play-icon');
+        const progressContainer = document.getElementById('progress-container');
+        const progressBar = document.getElementById('progress-bar');
+        const currentTimeStr = document.getElementById('current-time');
+        const likeBtn = document.getElementById('like-btn');
+        const loopBtn = document.getElementById('loop-btn');
+        const lyricsBtn = document.getElementById('lyrics-btn');
+        const lyricsContainer = document.getElementById('lyrics-container');
+        
+        let isPlaying = false;
+        let isDragging = false;
+        let isLiked = false;
+        let isLooping = false;
+        let isLyricsOpen = false;
+
+        // LÓGICA DO BOTÃO DE LETRA
+        lyricsBtn.addEventListener('click', () => {
+            isLyricsOpen = !isLyricsOpen;
+            if (isLyricsOpen) {
+                lyricsContainer.classList.remove('hidden');
+                lyricsBtn.classList.add('bg-white/20');
+            } else {
+                lyricsContainer.classList.add('hidden');
+                lyricsBtn.classList.remove('bg-white/20');
+            }
+        });
+
+        // LÓGICA DO BOTÃO DE CURTIR
+        likeBtn.addEventListener('click', () => {
+            isLiked = !isLiked;
+            if (isLiked) {
+                likeBtn.classList.remove('text-white');
+                likeBtn.classList.add('text-blue-400', 'scale-125'); // Fica azul e dá um leve zoom
+            } else {
+                likeBtn.classList.remove('text-blue-400', 'scale-125');
+                likeBtn.classList.add('text-white'); // Volta ao normal
+            }
+        });
+
+        // LÓGICA DO BOTÃO DE REPETIR (LOOP)
+        loopBtn.addEventListener('click', () => {
+            isLooping = !isLooping;
+            audioPlayer.loop = isLooping; // Diz ao player de áudio para repetir quando acabar
+            if (isLooping) {
+                loopBtn.classList.remove('text-gray-400');
+                loopBtn.classList.add('text-blue-400'); // Acende em azul quando ativado
+            } else {
+                loopBtn.classList.remove('text-blue-400');
+                loopBtn.classList.add('text-gray-400'); // Fica cinza quando desativado
+            }
+        });
+
+        // LÓGICA DE PLAY/PAUSE
+        playBtn.addEventListener('click', () => {
+            if (isPlaying) {
+                audioPlayer.pause();
+                playIconPath.setAttribute('d', 'M8 5v14l11-7z');
+                playIcon.classList.add('ml-1');
+            } else {
+                audioPlayer.play(); 
+                playIconPath.setAttribute('d', 'M6 19h4V5H6v14zm8-14v14h4V5h-4z');
+                playIcon.classList.remove('ml-1');
+            }
+            isPlaying = !isPlaying;
+        });
+
+        // Atualiza a barra de progresso e o tempo enquanto a música toca normalmente
+        audioPlayer.addEventListener('timeupdate', () => {
+            if (isDragging) return; 
+
+            if (audioPlayer.duration) {
+                const currentMinutes = Math.floor(audioPlayer.currentTime / 60);
+                const currentSeconds = Math.floor(audioPlayer.currentTime % 60);
+                
+                currentTimeStr.textContent = `${currentMinutes}:${currentSeconds < 10 ? '0' : ''}${currentSeconds}`;
+                
+                const progressPercent = (audioPlayer.currentTime / audioPlayer.duration) * 100;
+                progressBar.style.width = `${progressPercent}%`;
+            }
+        });
+
+        // FUNÇÕES DE INTERATIVIDADE DA BARRA DE PROGRESSO (CLIQUE E ARRASTO)
+        function updateProgressUI(clientX) {
+            const rect = progressContainer.getBoundingClientRect();
+            let clickX = clientX - rect.left;
+            clickX = Math.max(0, Math.min(clickX, rect.width));
+
+            const progressPercent = (clickX / rect.width) * 100;
+            progressBar.style.width = `${progressPercent}%`;
+
+            if (audioPlayer.duration) {
+                const previewTime = (clickX / rect.width) * audioPlayer.duration;
+                const currentMinutes = Math.floor(previewTime / 60);
+                const currentSeconds = Math.floor(previewTime % 60);
+                currentTimeStr.textContent = `${currentMinutes}:${currentSeconds < 10 ? '0' : ''}${currentSeconds}`;
+            }
+
+            return clickX / rect.width;
+        }
+
+        function seekAudio(percent) {
+            if (audioPlayer.duration) {
+                audioPlayer.currentTime = percent * audioPlayer.duration;
+            }
+        }
+
+        progressContainer.addEventListener('mousedown', (e) => {
+            isDragging = true;
+            const percent = updateProgressUI(e.clientX);
+            seekAudio(percent);
+        });
+
+        window.addEventListener('mousemove', (e) => {
+            if (isDragging) {
+                updateProgressUI(e.clientX);
+            }
+        });
+
+        window.addEventListener('mouseup', (e) => {
+            if (isDragging) {
+                const percent = updateProgressUI(e.clientX);
+                seekAudio(percent);
+                isDragging = false;
+            }
+        });
+
+        progressContainer.addEventListener('touchstart', (e) => {
+            isDragging = true;
+            const percent = updateProgressUI(e.touches[0].clientX);
+            seekAudio(percent);
+        }, { passive: true });
+
+        window.addEventListener('touchmove', (e) => {
+            if (isDragging) {
+                updateProgressUI(e.touches[0].clientX);
+            }
+        }, { passive: true });
+
+        window.addEventListener('touchend', () => {
+            if (isDragging) {
+                isDragging = false;
+            }
+        });
+
+    </script>
+</body>
+</html>
